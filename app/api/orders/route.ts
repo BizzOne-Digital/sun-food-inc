@@ -8,6 +8,7 @@ import { getPaymentProvider } from "@/lib/payments/manualProvider";
 import { requireUser } from "@/lib/userAuth";
 import { SHIPPING_FEE } from "@/lib/shipping";
 import { calculateHst } from "@/lib/tax";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -119,6 +120,10 @@ export async function POST(request: NextRequest) {
       paymentStatus: paymentResult.paymentStatus,
       paymentProvider: provider.name,
       providerReference: paymentResult.providerReference,
+    });
+
+    sendOrderConfirmationEmail(order).catch((err) => {
+      console.error("Failed to send order confirmation email:", err);
     });
 
     return NextResponse.json({
